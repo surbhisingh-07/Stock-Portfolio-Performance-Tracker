@@ -2,6 +2,16 @@
 
 A complete, modular, beginner-friendly **command-line Stock Portfolio Performance Tracker** built in Python 3 as **Task 2 of the Datheon Python Programming Internship**.
 
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/surbhisingh-07/Stock-Portfolio-Performance-Tracker)
+
+### Quick Links
+- **Repository:** [Stock-Portfolio-Performance-Tracker](https://github.com/surbhisingh-07/Stock-Portfolio-Performance-Tracker)
+- **Open in Browser IDE (VS Code):** [github.dev/surbhisingh-07/Stock-Portfolio-Performance-Tracker](https://github.dev/surbhisingh-07/Stock-Portfolio-Performance-Tracker)
+- **Run in Cloud Terminal:** [Open in GitHub Codespaces](https://codespaces.new/surbhisingh-07/Stock-Portfolio-Performance-Tracker) (then run `python portfolio.py`)
+- **Source Code:** [portfolio.py](https://github.com/surbhisingh-07/Stock-Portfolio-Performance-Tracker/blob/main/portfolio.py)
+- **Dataset:** [sp500_companies.csv](https://github.com/surbhisingh-07/Stock-Portfolio-Performance-Tracker/blob/main/sp500_companies.csv)
+- **Export Log:** [portfolio_summary.csv](https://github.com/surbhisingh-07/Stock-Portfolio-Performance-Tracker/blob/main/portfolio_summary.csv)
+
 ---
 
 ## Project Overview
