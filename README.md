@@ -5,12 +5,35 @@ A complete, modular, beginner-friendly **command-line Stock Portfolio Performanc
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/surbhisingh-07/Stock-Portfolio-Performance-Tracker)
 
 ### Quick Links
+- **Live Web App (GitHub Pages):** [surbhisingh-07.github.io/Stock-Portfolio-Performance-Tracker](https://surbhisingh-07.github.io/Stock-Portfolio-Performance-Tracker/)
 - **Repository:** [Stock-Portfolio-Performance-Tracker](https://github.com/surbhisingh-07/Stock-Portfolio-Performance-Tracker)
 - **Open in Browser IDE (VS Code):** [github.dev/surbhisingh-07/Stock-Portfolio-Performance-Tracker](https://github.dev/surbhisingh-07/Stock-Portfolio-Performance-Tracker)
-- **Run in Cloud Terminal:** [Open in GitHub Codespaces](https://codespaces.new/surbhisingh-07/Stock-Portfolio-Performance-Tracker) (then run `python portfolio.py`)
-- **Source Code:** [portfolio.py](https://github.com/surbhisingh-07/Stock-Portfolio-Performance-Tracker/blob/main/portfolio.py)
+- **Run CLI in Cloud Terminal:** [Open in GitHub Codespaces](https://codespaces.new/surbhisingh-07/Stock-Portfolio-Performance-Tracker) (then run `python portfolio.py`)
+- **Web App Files:** [index.html](https://github.com/surbhisingh-07/Stock-Portfolio-Performance-Tracker/blob/main/index.html) · [styles.css](https://github.com/surbhisingh-07/Stock-Portfolio-Performance-Tracker/blob/main/styles.css) · [app.js](https://github.com/surbhisingh-07/Stock-Portfolio-Performance-Tracker/blob/main/app.js)
+- **Python CLI Source:** [portfolio.py](https://github.com/surbhisingh-07/Stock-Portfolio-Performance-Tracker/blob/main/portfolio.py)
 - **Dataset:** [sp500_companies.csv](https://github.com/surbhisingh-07/Stock-Portfolio-Performance-Tracker/blob/main/sp500_companies.csv)
 - **Export Log:** [portfolio_summary.csv](https://github.com/surbhisingh-07/Stock-Portfolio-Performance-Tracker/blob/main/portfolio_summary.csv)
+
+---
+
+## Web Application (Browser Tracker)
+
+Anyone can open and track their portfolio right in a web browser — no Python installation required:
+
+- **Loads all 503 S&P 500 companies** directly from `sp500_companies.csv` with autocomplete search, sector/exchange filters, and one-click **`+ Track`**.
+- **Automatic Persistent Storage (`localStorage`)**: Every holding, inline price edit, theme preference, currency choice, and snapshot is automatically saved privately in the visitor's browser.
+- **No Fake Prices**: Leaves blank current prices as **`Unavailable`** (never substitutes purchase prices); click any current price in the table to edit inline anytime.
+- **Analytics & Visuals**: Pure SVG **Profit/Loss Breakdown** bar chart and **Sector Allocation** donut chart, plus live KPI cards and Dark/Light mode toggle.
+- **Full Backup & Portability**: Export `portfolio_summary.csv` (exact same 9 columns as the Python CLI), download a JSON backup, or import CSV/JSON files to move data across devices.
+
+> **To run the web app locally:** serve the folder over HTTP (so `fetch('./sp500_companies.csv')` works):
+> ```bash
+> python -m http.server 8000
+> # Open http://localhost:8000
+> ```
+> **To publish publicly for free on GitHub Pages:** In your repository, go to **Settings → Pages → Build and deployment → Source: Deploy from a branch → `main` / `/ (root)` → Save**.
+
+> **Storage Note:** Data is saved per browser/device via `localStorage` (private to each visitor, no login required). For cross-device cloud accounts or live server-side market quotes, connect a backend database/API.
 
 ---
 
@@ -53,8 +76,11 @@ Because the supplied dataset contains **company metadata only (no stock prices)*
 
 ```text
 Stock_Portfolio_Tracker/
-├── portfolio.py            # Main modular CLI application
-├── sp500_companies.csv     # Supplied S&P 500 companies metadata dataset
+├── index.html              # Web app dashboard UI (GitHub Pages ready)
+├── styles.css              # Modern dark/light responsive dashboard styles
+├── app.js                  # CSV parser, localStorage persistence, charts, export/import
+├── portfolio.py            # Main modular Python CLI application
+├── sp500_companies.csv     # Supplied S&P 500 companies metadata dataset (shared by web + CLI)
 ├── portfolio_summary.csv   # Generated/appended portfolio performance log
 ├── README.md               # Project documentation
 ├── requirements.txt        # Dependency note (stdlib core + optional yfinance)

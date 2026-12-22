@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stock Portfolio Performance Tracker — S&amp;P 500</title>
+  <meta name="description" content="Track stock holdings, validate S&P 500 tickers across 503 companies, calculate profit/loss and percentage returns, visualize sector allocation, and persist your portfolio right in your browser with CSV export." />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 3v18h18" />
+            <path d="M7 15l4-4 3 3 5-6" />
+          </svg>
+        </div>
+        <div>
+          <h1>Stock Portfolio Tracker</h1>
+          <p class="subtitle">Datheon Internship Task 2 &middot; <span id="dataset-badge">Loading S&amp;P 500 dataset...</span></p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <label class="currency-control" title="Display currency symbol (no automatic FX conversion)">
+          <span class="sr-only">Currency</span>
+          <select id="currency-select" aria-label="Display currency">
+            <option value="₹">₹ INR</option>
+            <option value="$">$ USD</option>
+            <option value="€">€ EUR</option>
+            <option value="£">£ GBP</option>
+          </select>
+        </label>
+
+        <button id="theme-toggle" class="btn btn-icon" type="button" title="Toggle Light / Dark theme" aria-label="Toggle theme">
+          <svg id="theme-icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+          </svg>
+          <svg id="theme-icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" hidden>
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+        </button>
+
+        <button id="btn-export-csv" class="btn btn-primary" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Export CSV</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Data & Privacy Notice -->
+    <div class="info-banner" role="note">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+      <span>
+        <strong>Local Auto-Save:</strong> Your holdings are stored privately in this browser (<code>localStorage</code>) and stay saved when you return.
+        <strong>No Fake Prices:</strong> <code>sp500_companies.csv</code> provides company metadata only — enter current prices manually (or leave blank for <em>Unavailable</em>). No automatic FX conversion is applied.
+      </span>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs" role="tablist" aria-label="Dashboard sections">
+      <button class="tab active" role="tab" aria-selected="true" data-tab="portfolio" id="tab-portfolio">
+        Portfolio Dashboard
+      </button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="explorer" id="tab-explorer">
+        S&amp;P 500 Explorer <span class="tab-pill" id="explorer-count">0</span>
+      </button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="history" id="tab-history">
+        Snapshots &amp; Backup <span class="tab-pill" id="history-count">0</span>
+      </button>
+    </nav>
+
+    <!-- TAB 1: Portfolio Dashboard -->
+    <main id="panel-portfolio" class="tab-panel active" role="tabpanel" aria-labelledby="tab-portfolio">
+      <!-- KPI Summary Cards -->
+      <section class="kpi-grid" aria-label="Portfolio summary metrics">
+        <article class="kpi-card">
+          <div class="kpi-label">Total Invested Capital</div>
+          <div class="kpi-value" id="kpi-invested">₹0.00</div>
+          <div class="kpi-meta" id="kpi-holdings-meta">0 holdings (0 priced)</div>
+        </article>
+
+        <article class="kpi-card">
+          <div class="kpi-label">Current Market Value</div>
+          <div class="kpi-value" id="kpi-current">₹0.00</div>
+          <div class="kpi-meta" id="kpi-unvalued-meta">All priced holdings included</div>
+        </article>
+
+        <article class="kpi-card">
+          <div class="kpi-label">Overall Profit / Loss</div>
+          <div class="kpi-value" id="kpi-pl">₹0.00</div>
+          <div class="kpi-meta">
+            <span id="kpi-status-badge" class="status-badge neutral">EMPTY</span>
+          </div>
+        </article>
+
+        <article class="kpi-card">
+          <div class="kpi-label">Overall Return %</div>
+          <div class="kpi-value" id="kpi-return">0.00%</div>
+          <div class="kpi-meta" id="kpi-best-worst">Add holdings to see performers</div>
+        </article>
+      </section>
+
+      <!-- Add Holding Form + Charts Grid -->
+      <section class="workspace-grid">
+        <!-- Add / Edit Stock Card -->
+        <div class="card add-card">
+          <div class="card-header">
+            <h2 id="form-title">Add Stock Holding</h2>
+            <button id="btn-cancel-edit" class="btn btn-ghost btn-sm" type="button" hidden>Cancel Edit</button>
+          </div>
+
+          <form id="holding-form" novalidate>
+            <div class="form-group autocomplete-wrap">
+              <label for="input-ticker">Ticker Symbol or Company Name</label>
+              <input
+                type="text"
+                id="input-ticker"
+                placeholder="Search e.g. AAPL, Apple, BRK.B..."
+                autocomplete="off"
+                spellcheck="false"
+                required
+              />
+              <div id="ticker-dropdown" class="autocomplete-list" role="listbox" hidden></div>
+              <div id="selected-company-card" class="company-preview" hidden></div>
+              <div id="ticker-feedback" class="field-hint"></div>
+              <label class="checkbox-inline" id="allow-custom-wrap" hidden>
+                <input type="checkbox" id="allow-custom-ticker" />
+                Allow adding this non-S&amp;P 500 ticker anyway
+              </label>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="input-buy-price">Purchase Price (<span class="curr-label">₹</span>)</label>
+                <input type="number" id="input-buy-price" min="0.0001" step="any" placeholder="e.g. 150.00" required />
+              </div>
+
+              <div class="form-group">
+                <label for="input-quantity">Quantity (Shares)</label>
+                <input type="number" id="input-quantity" min="0.0001" step="any" placeholder="e.g. 10" required />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="input-current-price">
+                Current Market Price (<span class="curr-label">₹</span>)
+                <span class="label-optional">Optional</span>
+              </label>
+              <input type="number" id="input-current-price" min="0.0001" step="any" placeholder="Leave blank if unavailable" />
+              <div class="field-hint">Never defaults to purchase price. Blank prices stay marked <strong>Unavailable</strong>.</div>
+            </div>
+
+            <div id="form-error" class="form-error" role="alert" hidden></div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary btn-block" id="btn-submit-holding">
+                Add to Portfolio
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Visual Charts Card -->
+        <div class="card charts-card">
+          <div class="card-header">
+            <h2>Analytics &amp; Allocation</h2>
+            <div class="segmented" role="group" aria-label="Chart mode">
+              <button type="button" class="seg-btn active" data-chart="pl">P/L Breakdown</button>
+              <button type="button" class="seg-btn" data-chart="sector">By Sector</button>
+            </div>
+          </div>
+
+          <div id="chart-container" class="chart-area">
+            <div class="empty-state-sm">
+              <p>Add holdings with current prices to visualize profit/loss bars and sector allocation.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Holdings Table Card -->
+      <section class="card table-card">
+        <div class="card-header table-header">
+          <div>
+            <h2>Your Holdings</h2>
+            <p class="card-subtitle">Click any current price to update it inline and recalculate performance.</p>
+          </div>
+          <div class="table-controls">
+            <input type="search" id="holdings-filter" placeholder="Filter ticker, company, sector..." aria-label="Filter holdings" />
+            <select id="holdings-sort" aria-label="Sort holdings">
+              <option value="newest">Sort: Recently Added</option>
+              <option value="return_desc">Return % (High → Low)</option>
+              <option value="return_asc">Return % (Low → High)</option>
+              <option value="pl_desc">P/L (High → Low)</option>
+              <option value="invested_desc">Invested (High → Low)</option>
+              <option value="value_desc">Current Value (High → Low)</option>
+              <option value="ticker_asc">Ticker (A → Z)</option>
+            </select>
+            <button id="btn-save-snapshot" class="btn btn-secondary btn-sm" type="button" title="Save current portfolio state to snapshot history">
+              Save Snapshot
+            </button>
+            <button id="btn-clear-all" class="btn btn-danger-ghost btn-sm" type="button">Clear All</button>
+          </div>
+        </div>
+
+        <div class="table-scroll">
+          <table class="data-table" id="holdings-table">
+            <thead>
+              <tr>
+                <th>Ticker / Company</th>
+                <th>Sector</th>
+                <th class="num">Qty</th>
+                <th class="num">Buy Price</th>
+                <th class="num">Invested</th>
+                <th class="num">Current Price</th>
+                <th class="num">Current Value</th>
+                <th class="num">Profit / Loss</th>
+                <th class="num">Return %</th>
+                <th>Source</th>
+                <th class="actions-col">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="holdings-tbody"></tbody>
+          </table>
+        </div>
+
+        <div id="holdings-empty" class="empty-state">
+          <div class="empty-icon" aria-hidden="true">📊</div>
+          <h3>No stocks tracked yet</h3>
+          <p>Add an S&amp;P 500 stock using the form above, browse the <strong>S&amp;P 500 Explorer</strong>, or import a CSV backup from <strong>Snapshots &amp; Backup</strong>.</p>
+        </div>
+      </section>
+    </main>
+
+    <!-- TAB 2: S&P 500 Explorer -->
+    <section id="panel-explorer" class="tab-panel" role="tabpanel" aria-labelledby="tab-explorer" hidden>
+      <div class="card">
+        <div class="card-header table-header">
+          <div>
+            <h2>S&amp;P 500 Companies Explorer</h2>
+            <p class="card-subtitle">All <span id="explorer-total">0</span> companies loaded directly from <code>sp500_companies.csv</code>.</p>
+          </div>
+          <div class="table-controls">
+            <input type="search" id="explorer-search" placeholder="Search symbol, company, HQ..." aria-label="Search S&P 500 companies" />
+            <select id="explorer-sector" aria-label="Filter by GICS Sector">
+              <option value="">All Sectors</option>
+            </select>
+            <select id="explorer-exchange" aria-label="Filter by Exchange">
+              <option value="">All Exchanges</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Symbol</th>
+                <th>Company Name</th>
+                <th>GICS Sector</th>
+                <th>Sub-Industry</th>
+                <th>Exchange</th>
+                <th>Headquarters</th>
+                <th>Founded</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="explorer-tbody"></tbody>
+          </table>
+        </div>
+        <div class="explorer-footer" id="explorer-footer"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: Snapshots & Backup -->
+    <section id="panel-history" class="tab-panel" role="tabpanel" aria-labelledby="tab-history" hidden>
+      <div class="backup-grid">
+        <div class="card">
+          <div class="card-header">
+            <h2>Export &amp; Restore Data</h2>
+          </div>
+          <p class="card-subtitle mb-md">
+            Since your portfolio is stored locally in this browser, export a CSV or JSON backup anytime to move your data to another device or open it in Excel.
+          </p>
+          <div class="backup-actions">
+            <button id="btn-export-csv-2" class="btn btn-primary" type="button">Export Portfolio CSV</button>
+            <button id="btn-export-json" class="btn btn-secondary" type="button">Download JSON Backup</button>
+            <label class="btn btn-secondary file-btn">
+              Import CSV / JSON
+              <input type="file" id="input-import-file" accept=".csv,.json,text/csv,application/json" hidden />
+            </label>
+          </div>
+          <p class="field-hint mt-sm">
+            CSV exports match the exact <code>portfolio_summary.csv</code> schema used by the Python CLI app:
+            <code>Date, Ticker, Purchase Price, Quantity, Invested Amount, Current Price, Current Market Value, Profit/Loss, Percentage Return</code>.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Saved Portfolio Snapshots</h2>
+            <button id="btn-clear-history" class="btn btn-danger-ghost btn-sm" type="button">Clear History</button>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Date &amp; Time</th>
+                  <th class="num">Holdings</th>
+                  <th class="num">Invested</th>
+                  <th class="num">Current Value</th>
+                  <th class="num">P/L</th>
+                  <th class="num">Return %</th>
+                </tr>
+              </thead>
+              <tbody id="history-tbody"></tbody>
+            </table>
+          </div>
+          <div id="history-empty" class="empty-state-sm">
+            <p>No snapshots yet. Click <strong>Save Snapshot</strong> or <strong>Export CSV</strong> to log your portfolio performance over time.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <span>
+        Stock Portfolio Performance Tracker &middot; Built for Datheon Python Programming Internship (Task 2)
+      </span>
+      <span class="footer-links">
+        <a href="https://github.com/surbhisingh-07/Stock-Portfolio-Performance-Tracker" target="_blank" rel="noopener noreferrer">GitHub Repo</a>
+        &middot;
+        <a href="https://github.com/surbhisingh-07/Stock-Portfolio-Performance-Tracker/blob/main/portfolio.py" target="_blank" rel="noopener noreferrer">Python CLI</a>
+        &middot;
+        <a href="https://github.com/surbhisingh-07/Stock-Portfolio-Performance-Tracker/blob/main/sp500_companies.csv" target="_blank" rel="noopener noreferrer">S&amp;P 500 Dataset</a>
+      </span>
+    </footer>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div id="confirm-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+    <div class="modal-card">
+      <h3 id="modal-title">Confirm Action</h3>
+      <p id="modal-message">Are you sure?</p>
+      <div class="modal-actions">
+        <button id="modal-cancel" class="btn btn-secondary" type="button">Cancel</button>
+        <button id="modal-confirm" class="btn btn-danger" type="button">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
