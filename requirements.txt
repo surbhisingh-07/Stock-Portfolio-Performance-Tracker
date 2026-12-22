@@ -1,0 +1,7 @@
+# Core application uses ONLY the Python 3 standard library.
+# No third-party packages are required to run offline.
+#
+# Optional dependency for live stock market prices via Yahoo Finance:
+# Uncomment the line below and install with: pip install -r requirements.txt
+#
+# yfinance>=0.2.36
