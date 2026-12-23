@@ -6,12 +6,6 @@ A complete, modular, beginner-friendly **command-line Stock Portfolio Performanc
 
 ### Quick Links
 - **Live Web App (GitHub Pages):** [surbhisingh-07.github.io/Stock-Portfolio-Performance-Tracker](https://surbhisingh-07.github.io/Stock-Portfolio-Performance-Tracker/)
-- **Repository:** [Stock-Portfolio-Performance-Tracker](https://github.com/surbhisingh-07/Stock-Portfolio-Performance-Tracker)
-- **Open in Browser IDE (VS Code):** [github.dev/surbhisingh-07/Stock-Portfolio-Performance-Tracker](https://github.dev/surbhisingh-07/Stock-Portfolio-Performance-Tracker)
-- **Run CLI in Cloud Terminal:** [Open in GitHub Codespaces](https://codespaces.new/surbhisingh-07/Stock-Portfolio-Performance-Tracker) (then run `python portfolio.py`)
-- **Web App Files:** [index.html](https://github.com/surbhisingh-07/Stock-Portfolio-Performance-Tracker/blob/main/index.html) · [styles.css](https://github.com/surbhisingh-07/Stock-Portfolio-Performance-Tracker/blob/main/styles.css) · [app.js](https://github.com/surbhisingh-07/Stock-Portfolio-Performance-Tracker/blob/main/app.js)
-- **Python CLI Source:** [portfolio.py](https://github.com/surbhisingh-07/Stock-Portfolio-Performance-Tracker/blob/main/portfolio.py)
-- **Dataset:** [sp500_companies.csv](https://github.com/surbhisingh-07/Stock-Portfolio-Performance-Tracker/blob/main/sp500_companies.csv)
 - **Export Log:** [portfolio_summary.csv](https://github.com/surbhisingh-07/Stock-Portfolio-Performance-Tracker/blob/main/portfolio_summary.csv)
 
 ---
@@ -257,7 +251,7 @@ This project integrates the **supplied S&P 500 Companies CSV dataset** saved as 
 
 ## Author
 
-- **Name:** `[Your Name]`
+- **Name:** `[Surbhi Kumari]`
 - **Program:** Datheon Python Programming Internship — Task 2
-- **GitHub:** `[https://github.com/your-username]`
-- **Email:** `[your.email@example.com]`
+- **GitHub:** `[https://github.com/surbhisingh-07]`
+- **Email:** `[surbhisingh4084@gmail.com]`
