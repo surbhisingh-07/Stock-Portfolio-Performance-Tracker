@@ -5,8 +5,7 @@ A complete, modular, beginner-friendly **command-line Stock Portfolio Performanc
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/surbhisingh-07/Stock-Portfolio-Performance-Tracker)
 
 ### Quick Links
-- **Live Web App (Vercel):** [stock-portfolio-performance-tracker.vercel.app](https://stock-portfolio-performance-tracker.vercel.app)
-- **Live Web App (GitHub Pages):** [surbhisingh-07.github.io/Stock-Portfolio-Performance-Tracker](https://surbhisingh-07.github.io/Stock-Portfolio-Performance-Tracker/)
+- **Live Web App:** [stock-portfolio-performance-tracker.vercel.app](https://stock-portfolio-performance-tracker.vercel.app)
 - **Export Log:** [portfolio_summary.csv](https://github.com/surbhisingh-07/Stock-Portfolio-Performance-Tracker/blob/main/portfolio_summary.csv)
 
 ---
